@@ -1,7 +1,6 @@
-"use client";
-
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { privacyPolicy } from "@/lib/legal/privacy";
 
 export function PrivacyHero() {
   return (
@@ -30,7 +29,7 @@ export function PrivacyHero() {
           Privacy Policy
         </h1>
         <p className="mt-6 text-sm md:text-base text-[#52b788] bg-[#2D6A4F]/20 px-4 py-1.5 rounded-full font-bold uppercase tracking-widest border border-[#2D6A4F]/30 backdrop-blur-sm">
-          Last Updated: 9 July 2026
+          Last Updated: {privacyPolicy.updated}
         </p>
       </div>
     </div>

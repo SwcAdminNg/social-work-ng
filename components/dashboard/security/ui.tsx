@@ -168,7 +168,7 @@ export function Checkbox({ checked, onChange, label }: { checked: boolean; onCha
 export function LegalNote({ action }: { action: string }) {
   return (
     <p className="au-legal">
-      By {action}, you agree to the <Link href="/terms-of-service">Terms of Service</Link> and{" "}
+      By {action}, you agree to the <Link href="/terms-of-service">Terms and Conditions</Link> and{" "}
       <Link href="/privacy-policy">Privacy Policy</Link>.
     </p>
   );

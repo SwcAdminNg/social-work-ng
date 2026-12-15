@@ -245,7 +245,7 @@ export default function Footer() {
               href="/terms-of-service"
               className="text-gray-500 dark:text-gray-500 hover:text-[#2D6A4F] dark:hover:text-[#52b788] transition-colors duration-200"
             >
-              Terms of Service
+              Terms and Conditions
             </Link>
           </div>
         </div>

@@ -2,8 +2,8 @@ import { TermsHero } from "@/components/terms/TermsHero";
 import { TermsContent } from "@/components/terms/TermsContent";
 
 export const metadata = {
-  title: "Terms of Service | Social Work Nigeria",
-  description: "Terms of Service for the Social Work Consultancy Ltd (SWCL) LMS platform.",
+  title: "Terms and Conditions | Social Work Nigeria",
+  description: "The terms that apply to the Social Work Consultancy Ltd learning platform, including refunds, acceptable use and academic integrity.",
 };
 
 export default function TermsOfServicePage() {

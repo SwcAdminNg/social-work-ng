@@ -20,6 +20,9 @@ import {
 import { Camera } from "lucide-react";
 import { errorMessage, type HomeStats, type SessionData } from "./shared/types";
 
+const legalLink =
+  "font-semibold text-[#2D6A4F] dark:text-[#52b788] underline underline-offset-2 hover:no-underline";
+
 export default function SignUp({ statsData }: { statsData?: HomeStats }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -34,6 +37,7 @@ export default function SignUp({ statsData }: { statsData?: HomeStats }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -52,6 +56,7 @@ export default function SignUp({ statsData }: { statsData?: HomeStats }) {
   const phoneRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const confirmPasswordRef = useRef<HTMLInputElement>(null);
+  const termsRef = useRef<HTMLInputElement>(null);
 
   // Fetch suggestions when first & last name change
   useEffect(() => {
@@ -142,6 +147,10 @@ export default function SignUp({ statsData }: { statsData?: HomeStats }) {
       setFieldErrors({ confirmPassword: "Passwords do not match." });
       confirmPasswordRef.current?.focus();
       return;
+    }
+    if (!acceptedTerms) {
+      setFieldErrors({ terms: "Please agree to the terms to create an account." });
+      return termsRef.current?.focus();
     }
 
     setLoading(true);
@@ -420,6 +429,42 @@ export default function SignUp({ statsData }: { statsData?: HomeStats }) {
         />
         {password && <PasswordChecklist id="signup-password-rules" password={password} confirm={confirmPassword} />}
 
+        {/* Terms: the learner terms are accepted through this unticked box */}
+        <div>
+          <div className="flex items-start gap-3 text-[0.85rem] leading-relaxed text-gray-600 dark:text-gray-400">
+            <input
+              ref={termsRef}
+              id="accept-terms"
+              type="checkbox"
+              checked={acceptedTerms}
+              onChange={(e) => {
+                setAcceptedTerms(e.target.checked);
+                if (fieldErrors.terms) setFieldErrors((prev) => ({ ...prev, terms: "" }));
+              }}
+              required
+              aria-invalid={!!fieldErrors.terms || undefined}
+              aria-describedby={fieldErrors.terms ? "accept-terms-error" : undefined}
+              className="mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer accent-[#2D6A4F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
+            />
+            <label htmlFor="accept-terms" className="cursor-pointer">
+              I agree to the SWCL E-learning Platform{" "}
+              <Link href="/terms-of-service" target="_blank" className={legalLink}>
+                Terms and Conditions
+              </Link>{" "}
+              and{" "}
+              <Link href="/terms-of-service#acceptable-use" target="_blank" className={legalLink}>
+                Acceptable Use Rules
+              </Link>
+              .
+            </label>
+          </div>
+          {fieldErrors.terms && (
+            <p id="accept-terms-error" role="alert" className="mt-1.5 text-[0.8rem] font-medium text-red-600 dark:text-red-400">
+              {fieldErrors.terms}
+            </p>
+          )}
+        </div>
+
         {/* Submit button */}
         <button
           type="submit"
@@ -470,14 +515,7 @@ export default function SignUp({ statsData }: { statsData?: HomeStats }) {
 
       {/* Footer note */}
       <p className="mt-10 text-center text-[0.72rem] text-gray-500 dark:text-gray-600 leading-relaxed">
-        By creating an account, you agree to our{" "}
-        <Link
-          href="/terms-of-service"
-          className="underline hover:text-[#2D6A4F] dark:hover:text-[#52b788] transition-colors duration-150"
-        >
-          Terms of Service
-        </Link>{" "}
-        and{" "}
+        To see how we collect and use your personal data, read our{" "}
         <Link
           href="/privacy-policy"
           className="underline hover:text-[#2D6A4F] dark:hover:text-[#52b788] transition-colors duration-150"

@@ -3,7 +3,7 @@ import { PrivacyContent } from "@/components/privacy/PrivacyContent";
 
 export const metadata = {
   title: "Privacy Policy | Social Work Nigeria",
-  description: "Privacy Policy, Terms of Use, and Safeguarding Statement for Social Work Consultancy Ltd.",
+  description: "How Social Work Consultancy Ltd collects, uses, shares and protects your personal data, and the rights you have.",
 };
 
 export default function PrivacyPolicyPage() {

@@ -431,7 +431,7 @@ export function DashboardHeader() {
                     </Link>
                     <span aria-hidden="true">·</span>
                     <Link href="/terms-of-service" onClick={() => setProfileOpen(false)} className="rounded px-1 text-inherit no-underline hover:text-ink">
-                      Terms of Service
+                      Terms and Conditions
                     </Link>
                   </p>
                 </div>
