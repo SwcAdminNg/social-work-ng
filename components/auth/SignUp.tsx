@@ -23,7 +23,7 @@ import { errorMessage, type HomeStats, type SessionData } from "./shared/types";
 const legalLink =
   "font-semibold text-[#2D6A4F] dark:text-[#52b788] underline underline-offset-2 hover:no-underline";
 
-export default function SignUp({ statsData }: { statsData?: HomeStats }) {
+export default function SignUp({ statsData, termsVersion }: { statsData?: HomeStats; termsVersion: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [challengeToken, setChallengeToken] = useState<string | null>(null);
@@ -168,6 +168,7 @@ export default function SignUp({ statsData }: { statsData?: HomeStats }) {
           user_type: "USER",
           password,
           confirm_password: confirmPassword,
+          accepted_terms_version: termsVersion,
         }),
       });
 

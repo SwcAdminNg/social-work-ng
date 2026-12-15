@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import SignUp from "@/components/auth/SignUp";
 import { Suspense } from "react";
 import { fetchApi } from "@/lib/fetchApi";
+import { termsAndConditions } from "@/lib/legal/terms";
 
 export const metadata: Metadata = {
   title: "Create an account | Social Work Consultancy Ltd",
@@ -19,7 +20,7 @@ export default async function RegisterPage() {
 
   return (
     <Suspense fallback={null}>
-      <SignUp statsData={stats} />
+      <SignUp statsData={stats} termsVersion={termsAndConditions.updatedIso} />
     </Suspense>
   );
 }

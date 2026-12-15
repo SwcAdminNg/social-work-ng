@@ -19,7 +19,10 @@ export type LegalPart = {
 };
 
 export type LegalDoc = {
-  /** Bump both dates whenever the wording changes. */
+  /**
+   * Bump both dates whenever the wording changes. `updatedIso` is also the
+   * terms version the API stores when someone accepts them at sign-up.
+   */
   updated: string;
   updatedIso: string;
   title: string;
