@@ -103,6 +103,8 @@ export default async function CourseDetailsPage(props: { params: Promise<{ slug:
   const price = priceLabel(course);
   const duration = getCourseDurationLabel(course);
   const hasAccess = course.has_access === true || course.is_enrolled === true;
+  const comingSoon = course.is_coming_soon === true && !hasAccess;
+  const accessTitle = hasAccess ? "Enrolled" : comingSoon ? "Coming Soon" : price ?? "Fee to be confirmed";
   const outcomes = (course.what_you_will_learn || []).filter(Boolean);
   const includes = (course.material_includes || []).filter(Boolean);
   const requirements = (course.requirements || []).filter(Boolean);
@@ -111,7 +113,15 @@ export default async function CourseDetailsPage(props: { params: Promise<{ slug:
   const end = formatDate(course.access_end_date);
   const passMark = course.certificate_pass_mark_percentage;
 
-  const enroll = (compact = false) => (
+  const enroll = (compact = false) => comingSoon ? (
+    <button
+      type="button"
+      disabled
+      className="w-full cursor-not-allowed rounded-2xl bg-gray-200 px-6 py-4 font-bold text-gray-600 dark:bg-white/10 dark:text-gray-300"
+    >
+      {compact ? "Not open yet" : "Enrolment not open yet"}
+    </button>
+  ) : (
     <EnrollButton
       courseId={course.id}
       isEnrolled={Boolean(course.is_enrolled)}
@@ -131,7 +141,7 @@ export default async function CourseDetailsPage(props: { params: Promise<{ slug:
     url: `${BASE_URL}/courses/${course.slug || course.id}`,
     provider: { "@type": "Organization", name: "Social Work Consultancy Ltd", sameAs: BASE_URL },
     ...(course.thumbnail_url ? { image: course.thumbnail_url } : {}),
-    ...(price
+    ...(price && !comingSoon
       ? { offers: { "@type": "Offer", category: course.is_free ? "Free" : "Paid", price: course.is_free ? 0 : course.price, priceCurrency: "NGN" } }
       : {}),
   };
@@ -153,6 +163,7 @@ export default async function CourseDetailsPage(props: { params: Promise<{ slug:
               {level && <span className={s.tag}><GraduationCap size={14} aria-hidden="true" /> {level}</span>}
               {course.certificate_enabled && <span className={s.tag}><Award size={14} aria-hidden="true" /> Certificate on completion</span>}
               {hasAccess && <span className={s.tag}><CheckCircle2 size={14} aria-hidden="true" /> {course.is_completed ? "Completed" : "Enrolled"}</span>}
+              {comingSoon && <span className={s.tag}><CalendarClock size={14} aria-hidden="true" /> Coming Soon</span>}
             </div>
             <h1 id="course-title">{course.title}</h1>
             {course.description && <p className={s.summary}>{plainText(course.description)}</p>}
@@ -210,7 +221,11 @@ export default async function CourseDetailsPage(props: { params: Promise<{ slug:
 
           <section className={s.block} aria-labelledby="curriculum-heading">
             <h2 id="curriculum-heading" className={s.blockTitle}>Course outline</h2>
-            <CourseCurriculum courseId={course.id} courseSlug={course.slug || course.id} sections={course.sections as never} />
+            {comingSoon ? (
+              <p className={s.prose}>This course is still being prepared. The outline will appear here when it opens for enrolment.</p>
+            ) : (
+              <CourseCurriculum courseId={course.id} courseSlug={course.slug || course.id} sections={course.sections as never} />
+            )}
           </section>
 
           {instructors.length > 0 && (
@@ -236,10 +251,12 @@ export default async function CourseDetailsPage(props: { params: Promise<{ slug:
         <aside className={s.aside} aria-label="Enrolment">
           <div className={s.card}>
             <div>
-              <p className={s.price}>{hasAccess ? "Enrolled" : price ?? "Fee to be confirmed"}</p>
+              <p className={s.price}>{accessTitle}</p>
               <p className={s.priceNote} style={{ marginTop: 6 }}>
                 {hasAccess
                   ? "You have access to this course. Continue where you left off."
+                  : comingSoon
+                    ? "We are still preparing this course. Please check back soon to enrol."
                   : course.is_free
                     ? "No fee. Sign in or create a free account to enrol."
                     : price
@@ -293,7 +310,7 @@ export default async function CourseDetailsPage(props: { params: Promise<{ slug:
       <div className={s.mobileBar}>
         <div style={{ minWidth: 0, flex: 1 }}>
           <span className={s.factLabel}>Course access</span>
-          <p className={s.price}>{hasAccess ? "Enrolled" : price ?? "Fee to be confirmed"}</p>
+          <p className={s.price}>{accessTitle}</p>
         </div>
         <div className={s.mobileBarAction}>{enroll(true)}</div>
       </div>

@@ -165,6 +165,7 @@ type Course = {
   estimated_total_minutes?: number | null;
   estimated_duration?: string | null;
   is_enrolled?: boolean | null;
+  is_coming_soon?: boolean | null;
   is_bookmarked?: boolean | null;
   has_access?: boolean | null;
   is_completed?: boolean | null;
@@ -256,6 +257,7 @@ export default async function DashboardCourseDetailPage(props: {
   const isEnrolled = course.is_enrolled === true;
   const isCompleted = course.is_completed === true;
   const canViewCourse = hasAccess || isEnrolled || isCompleted;
+  const comingSoon = course.is_coming_soon === true && !canViewCourse;
   const firstUnlockedItem = canViewCourse ? allItems[0] : null;
   const lockedCount = canViewCourse
     ? 0
@@ -286,6 +288,7 @@ export default async function DashboardCourseDetailPage(props: {
             instructors={instructors}
           />
 
+          {!comingSoon && (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <MetricCard
               icon={<Layers3 className="h-5 w-5" />}
@@ -308,6 +311,7 @@ export default async function DashboardCourseDetailPage(props: {
               value={previewCount.toLocaleString()}
             />
           </div>
+          )}
 
           <InfoGrid course={course} />
 
@@ -318,11 +322,12 @@ export default async function DashboardCourseDetailPage(props: {
                   Curriculum
                 </h2>
                 <p className="text-sm text-slate-600 dark:text-slate-400">
-                  Sections and items are shown in course order. Locked items are
-                  visible in outline form until access is granted.
+                  {comingSoon
+                    ? "This course is still being prepared."
+                    : "Sections and items are shown in course order. Locked items are visible in outline form until access is granted."}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+              {!comingSoon && <div className="flex flex-wrap gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
                 <span>{videoCount} videos</span>
                 <span>{documentCount} docs</span>
                 {linkCount > 0 && <span>{linkCount} links</span>}
@@ -330,7 +335,7 @@ export default async function DashboardCourseDetailPage(props: {
                 <span>{quizCount} quizzes</span>
                 {essayCount > 0 && <span>{essayCount} essays</span>}
                 {lockedCount > 0 && <span>{lockedCount} locked</span>}
-              </div>
+              </div>}
             </div>
 
             {sections.length > 0 ? (
@@ -375,7 +380,9 @@ export default async function DashboardCourseDetailPage(props: {
                   Curriculum is coming soon.
                 </p>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                  The course outline will appear here when modules are added.
+                  {comingSoon
+                    ? "The outline will appear here when the course opens for enrolment."
+                    : "The course outline will appear here when modules are added."}
                 </p>
               </div>
             )}
@@ -397,10 +404,10 @@ export default async function DashboardCourseDetailPage(props: {
                   Course access
                 </p>
                 <p className="mt-1 text-2xl font-extrabold text-slate-950 dark:text-white">
-                  {formatPrice(course)}
+                  {comingSoon ? "Coming Soon" : formatPrice(course)}
                 </p>
                 <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
-                  {accessLabel({ isEnrolled, hasAccess, isFree: course.is_free === true })}
+                  {accessLabel({ comingSoon, isEnrolled, hasAccess, isFree: course.is_free === true })}
                 </p>
               </div>
               <div className="hidden xl:block">
@@ -412,6 +419,7 @@ export default async function DashboardCourseDetailPage(props: {
                   isEnrolled={isEnrolled}
                   hasAccess={hasAccess}
                   isCompleted={isCompleted}
+                  comingSoon={comingSoon}
                 />
               </div>
               <CourseBookmarkButton
@@ -436,12 +444,18 @@ export default async function DashboardCourseDetailPage(props: {
               Course snapshot
             </h2>
             <dl className="mt-3 grid gap-3 text-sm">
-              <SnapshotRow label="Published" value={course.is_published === false ? "No" : "Yes"} />
-              <SnapshotRow label="Ready videos" value={`${readyVideoCount}/${videoCount}`} />
-              <SnapshotRow
-                label="Uploaded docs"
-                value={`${uploadedDocumentCount}/${documentCount}`}
-              />
+              {comingSoon ? (
+                <SnapshotRow label="Status" value="Coming Soon" />
+              ) : (
+                <>
+                  <SnapshotRow label="Published" value={course.is_published === false ? "No" : "Yes"} />
+                  <SnapshotRow label="Ready videos" value={`${readyVideoCount}/${videoCount}`} />
+                  <SnapshotRow
+                    label="Uploaded docs"
+                    value={`${uploadedDocumentCount}/${documentCount}`}
+                  />
+                </>
+              )}
               {course.updated_at && (
                 <SnapshotRow label="Last updated" value={formatDate(course.updated_at)} />
               )}
@@ -487,7 +501,7 @@ export default async function DashboardCourseDetailPage(props: {
               Course access
             </p>
             <p className="truncate text-lg font-black text-slate-950 dark:text-white">
-              {formatPrice(course)}
+              {comingSoon ? "Coming Soon" : formatPrice(course)}
             </p>
           </div>
           <div className="w-[52%] max-w-[220px] flex-shrink-0">
@@ -499,6 +513,7 @@ export default async function DashboardCourseDetailPage(props: {
               isEnrolled={isEnrolled}
               hasAccess={hasAccess}
               isCompleted={isCompleted}
+              comingSoon={comingSoon}
               hideHelperText
             />
           </div>
@@ -537,6 +552,7 @@ function CourseHero({
             {course.current_version_label && <Pill>Version {course.current_version_label}</Pill>}
             {course.is_exclusive && <Pill>Exclusive</Pill>}
             {course.certificate_enabled === true && <Pill tone="green">Certificate on completion</Pill>}
+            {course.is_coming_soon === true && !canViewCourse && <Pill>Coming Soon</Pill>}
             {canViewCourse && <Pill tone="green">Access granted</Pill>}
           </div>
           <h1 className="max-w-4xl text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
@@ -960,16 +976,19 @@ function dedupeInstructors(instructors: CourseInstructor[]) {
 }
 
 function accessLabel({
+  comingSoon,
   isEnrolled,
   hasAccess,
   isFree,
 }: {
+  comingSoon: boolean;
   isEnrolled: boolean;
   hasAccess: boolean;
   isFree: boolean;
 }) {
   if (isEnrolled) return "You are enrolled in this course.";
   if (hasAccess) return "Included with your active access.";
+  if (comingSoon) return "We are still preparing this course. Please check back soon to enrol.";
   if (isFree) return "Free enrollment is available.";
   return "Enrollment or subscription access required.";
 }

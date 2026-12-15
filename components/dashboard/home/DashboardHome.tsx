@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import {
@@ -13,6 +12,7 @@ import {
   Radio,
   TrendingUp,
 } from "lucide-react";
+import { ThumbImage } from "./ThumbImage";
 import { ActivityFeed, type ActivityItem } from "@/components/dashboard/ActivityFeed";
 
 export type DashboardStats = {
@@ -182,13 +182,10 @@ function Thumb({
 }) {
   return (
     <span className={`relative block flex-none overflow-hidden bg-paper-2 ${className}`}>
-      {src ? (
-        <Image src={src} alt="" fill sizes={sizes} className="sw-zoom object-cover" />
-      ) : (
-        <span className="absolute inset-0 grid place-items-center bg-mint text-accent">
-          <BookOpen className="h-6 w-6" aria-hidden="true" />
-        </span>
-      )}
+      <span className="absolute inset-0 grid place-items-center bg-mint text-accent">
+        <BookOpen className="h-6 w-6" aria-hidden="true" />
+      </span>
+      {src && <ThumbImage key={src} src={src} sizes={sizes} />}
     </span>
   );
 }

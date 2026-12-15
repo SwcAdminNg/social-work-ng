@@ -58,6 +58,7 @@ type Instructor = {
 
 export type Course = {
   id: string;
+  is_coming_soon?: boolean | null;
   title: string;
   slug?: string | null;
   description?: string | null;
@@ -127,6 +128,15 @@ const tabs: Array<{ key: CourseView; label: string; icon: LucideIcon }> = [
   { key: "COMPLETED", label: "Completed", icon: BadgeCheck },
   { key: "SAVED", label: "Saved", icon: Bookmark },
 ];
+
+/** The statistic shown on each tab. */
+const COUNT_KEYS: Record<CourseView, keyof DashboardStats> = {
+  ALL: "total_courses_enrolled",
+  IN_PROGRESS: "in_process_courses",
+  NOT_STARTED: "not_started_courses",
+  COMPLETED: "completed_courses",
+  SAVED: "bookmarked_courses",
+};
 
 const PAGE_SIZE = 8;
 const SEARCH_DEBOUNCE_MS = 800;
@@ -399,14 +409,10 @@ export function EnrolledCoursesDashboard({
 
         setCourses(normalizeCourses(nextCourses, nextView));
         setListMeta((current) => mergeMeta(current, json?.meta, nextPage));
-        if (
-          nextView === "SAVED" &&
-          typeof json?.meta?.total_items === "number"
-        ) {
-          setDashboardStats((current) => ({
-            ...current,
-            bookmarked_courses: json.meta.total_items,
-          }));
+        // An unfiltered list knows its exact size, so keep its tab count in step.
+        const total = json?.meta?.total_items;
+        if (typeof total === "number" && (nextView === "SAVED" || !nextSearch.trim())) {
+          setDashboardStats((current) => ({ ...current, [COUNT_KEYS[nextView]]: total }));
         }
         viewRef.current = nextView;
         setView(nextView);
@@ -462,14 +468,6 @@ export function EnrolledCoursesDashboard({
     const left = active.offsetLeft - (track.clientWidth - active.offsetWidth) / 2;
     track.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
   }, [view]);
-
-  const counts = {
-    ALL: dashboardStats.total_courses_enrolled,
-    IN_PROGRESS: dashboardStats.in_process_courses,
-    NOT_STARTED: dashboardStats.not_started_courses,
-    COMPLETED: dashboardStats.completed_courses,
-    SAVED: dashboardStats.bookmarked_courses,
-  };
 
   function toggleBookmark(course: DisplayCourse) {
     const nextBookmarked = !course.bookmarked;
@@ -569,7 +567,7 @@ export function EnrolledCoursesDashboard({
                   >
                     <Icon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden="true" />
                     {tab.label}
-                    <span className="lms-segment-count">{counts[tab.key]}</span>
+                    <span className="lms-segment-count">{dashboardStats[COUNT_KEYS[tab.key]]}</span>
                   </button>
                 );
               })}
@@ -836,7 +834,9 @@ function DashboardCourseCard({
   const ActionIcon = course.wishlist ? ArrowUpRight : isComplete ? RotateCcw : Play;
 
   const footnote = course.wishlist
-    ? "Saved for later. Enrol to start."
+    ? course.is_coming_soon
+      ? "Not open for enrolment yet."
+      : "Saved for later. Enrol to start."
     : isComplete
       ? `Completed${completionDate ? ` ${completionDate}` : ""}`
       : accessDate
@@ -866,7 +866,7 @@ function DashboardCourseCard({
             ) : (
               <span aria-hidden="true" className="lms-glass-dot" />
             )}
-            {course.wishlist ? "Saved" : formatStatus(status)}
+            {course.wishlist ? (course.is_coming_soon ? "Coming Soon" : "Saved") : formatStatus(status)}
           </span>
           {course.has_new_content && !course.wishlist && (
             <span className="lms-glass-pill lms-glass-pill--new">
@@ -1018,7 +1018,7 @@ function DashboardCourseRow({
           {durationLabel ? ` · ${durationLabel}` : ""}
         </p>
         <span className="mt-1.5 flex items-center gap-3 text-[0.8rem]">
-          <span className={`lms-status lms-status--${tone}`}>{course.wishlist ? "Saved" : formatStatus(status)}</span>
+          <span className={`lms-status lms-status--${tone}`}>{course.wishlist ? (course.is_coming_soon ? "Coming Soon" : "Saved") : formatStatus(status)}</span>
           {!course.wishlist && (
             <span className="flex min-w-0 flex-1 items-center gap-2 sm:max-w-[14rem]">
               <span

@@ -8,6 +8,7 @@ import s from "./Catalogue.module.css";
 export default function CatalogueCard({ course, enrolled }: { course: CatalogueCourse; enrolled: boolean }) {
   const href = `/courses/${course.slug || course.id}`;
   const canContinue = enrolled && course.has_access !== false;
+  const comingSoon = course.is_coming_soon === true && !canContinue;
   const level = levelLabel(course.level);
   const price = priceLabel(course);
   const duration = getCourseDurationLabel(course);
@@ -15,7 +16,7 @@ export default function CatalogueCard({ course, enrolled }: { course: CatalogueC
   const titleId = `course-${course.id}`;
   const action = canContinue
     ? { label: course.is_completed ? "Review Course" : "Continue Learning", href: `/learn/${course.id}`, icon: PlayCircle }
-    : { label: "View Course", href, icon: ArrowRight };
+    : { label: comingSoon ? "View Details" : "View Course", href, icon: ArrowRight };
   const ActionIcon = action.icon;
 
   return (
@@ -29,6 +30,7 @@ export default function CatalogueCard({ course, enrolled }: { course: CatalogueC
           unoptimized={Boolean(course.thumbnail_url)}
         />
         {canContinue && <span className={s.mediaTag}>{course.is_completed ? "Completed" : "Enrolled"}</span>}
+        {comingSoon && <span className={s.mediaTag}>Coming Soon</span>}
       </div>
       <div className={s.body}>
         {level && (
@@ -65,7 +67,13 @@ export default function CatalogueCard({ course, enrolled }: { course: CatalogueC
 
         <div className={s.foot}>
           <span className={s.price}>
-            {canContinue ? <span className={s.priceNote}>You have access</span> : price ?? <span className={s.priceNote}>See course for fee</span>}
+            {canContinue ? (
+              <span className={s.priceNote}>You have access</span>
+            ) : comingSoon ? (
+              <span className={s.priceNote}>Not open for enrolment yet</span>
+            ) : (
+              price ?? <span className={s.priceNote}>See course for fee</span>
+            )}
           </span>
           <Link href={action.href} className={s.action} aria-label={`${action.label}: ${course.title}`}>
             {action.label} <ActionIcon size={17} aria-hidden="true" />

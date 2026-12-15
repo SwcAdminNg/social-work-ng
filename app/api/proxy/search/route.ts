@@ -189,7 +189,7 @@ export async function GET(req: Request) {
         const title = str(course.title);
         if (!id || !title) return null;
         const instructor = instructorOf(course);
-        const price = course.is_free ? "Free" : typeof course.price === "number" ? `₦${course.price.toLocaleString("en-NG")}` : undefined;
+        const price = course.is_coming_soon ? "Coming Soon" : course.is_free ? "Free" : typeof course.price === "number" ? `₦${course.price.toLocaleString("en-NG")}` : undefined;
         return {
           id,
           kind: "course",

@@ -18,6 +18,8 @@ export type CatalogueCourse = {
   is_enrolled?: boolean | null;
   has_access?: boolean | null;
   is_completed?: boolean | null;
+  /** Announced but not finished: shown, but closed to enrolment. */
+  is_coming_soon?: boolean | null;
 };
 
 export type CourseCatalog = { name: string; slug: string; total_courses?: number };

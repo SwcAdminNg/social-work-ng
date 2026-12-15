@@ -17,6 +17,7 @@ type CourseDetailActionProps = {
   isEnrolled: boolean;
   hasAccess: boolean;
   isCompleted?: boolean;
+  comingSoon?: boolean;
   hideHelperText?: boolean;
 };
 
@@ -36,6 +37,7 @@ export function CourseDetailAction({
   isEnrolled,
   hasAccess,
   isCompleted = false,
+  comingSoon = false,
   hideHelperText = false,
 }: CourseDetailActionProps) {
   const router = useRouter();
@@ -238,6 +240,18 @@ export function CourseDetailAction({
       setError(err instanceof Error ? err.message : "Something went wrong.");
       setLoading(false);
     }
+  }
+
+  if (comingSoon && !canViewCourse) {
+    return (
+      <button
+        type="button"
+        disabled
+        className="inline-flex h-12 w-full cursor-not-allowed items-center justify-center rounded-md bg-slate-200 px-5 text-sm font-extrabold text-slate-600 dark:bg-white/10 dark:text-slate-300"
+      >
+        Not open yet
+      </button>
+    );
   }
 
   return (

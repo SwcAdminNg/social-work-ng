@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  Hourglass,
   GraduationCap,
   Library,
   Search,
@@ -57,6 +58,7 @@ type Course = {
   estimated_duration?: string | null;
   certificate_enabled?: boolean | null;
   is_enrolled?: boolean | null;
+  is_coming_soon?: boolean | null;
   is_bookmarked?: boolean | null;
   has_access?: boolean | null;
   is_completed?: boolean | null;
@@ -538,9 +540,11 @@ export default async function CourseCataloguePage(props: {
 function courseFacts(course: Course) {
   const rating = typeof course.average_rating === "number" ? course.average_rating : 0;
   const reviews = Number(course.total_reviews || 0);
+  const owned = course.is_enrolled === true || course.has_access === true || course.is_completed === true;
   return {
     href: `/dashboard/course-catalogue/${course.slug || course.id}`,
-    owned: course.is_enrolled === true || course.has_access === true || course.is_completed === true,
+    owned,
+    comingSoon: course.is_coming_soon === true && !owned,
     state: course.is_completed ? "Completed" : course.is_enrolled ? "Enrolled" : course.has_access ? "Included" : null,
     rating,
     reviews,
@@ -583,7 +587,7 @@ function CourseMeta({ course, compact = false }: { course: Course; compact?: boo
 }
 
 function CourseCard({ course }: { course: Course }) {
-  const { href, owned, state, instructors } = courseFacts(course);
+  const { href, owned, comingSoon, state, instructors } = courseFacts(course);
   return (
     <article className="lms-milk lms-milk-hover group relative flex h-full flex-col p-2.5">
       <div className="relative">
@@ -593,6 +597,12 @@ function CourseCard({ course }: { course: Course }) {
         </Link>
         <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
           <span className="lms-glass-pill">{titleCaseEnum(course.category)}</span>
+          {comingSoon && (
+            <span className="lms-glass-pill lms-glass-pill--new">
+              <Hourglass className="h-3 w-3" aria-hidden="true" />
+              Coming Soon
+            </span>
+          )}
           {course.is_exclusive && (
             <span className="lms-glass-pill lms-glass-pill--new">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
@@ -625,9 +635,13 @@ function CourseCard({ course }: { course: Course }) {
           <CourseMeta course={course} />
         </div>
         <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-          <span className={`text-[1.05rem] font-bold tracking-[-0.01em] ${course.is_free ? "text-accent" : "text-ink"}`}>{formatPrice(course)}</span>
+          {comingSoon ? (
+            <span className="text-[0.86rem] text-ink-3">Not open yet</span>
+          ) : (
+            <span className={`text-[1.05rem] font-bold tracking-[-0.01em] ${course.is_free ? "text-accent" : "text-ink"}`}>{formatPrice(course)}</span>
+          )}
           <span className={`lms-btn !min-h-9 !px-4 !text-[0.82rem] ${owned ? "" : "lms-btn--quiet"}`} aria-hidden="true">
-            {owned ? "Open" : "View course"}
+            {owned ? "Open" : comingSoon ? "Details" : "View course"}
           </span>
         </div>
       </div>
@@ -636,7 +650,7 @@ function CourseCard({ course }: { course: Course }) {
 }
 
 function CourseRow({ course }: { course: Course }) {
-  const { href, owned, state, instructors } = courseFacts(course);
+  const { href, owned, comingSoon, state, instructors } = courseFacts(course);
   const lead = instructors[0]?.name;
   return (
     <div className="lms-row group !items-start sm:!items-center">
@@ -664,7 +678,11 @@ function CourseRow({ course }: { course: Course }) {
       </div>
       <span className="hidden w-40 flex-none truncate text-[0.85rem] text-ink-2 md:block">{lead}</span>
       <div className="relative z-[1] flex flex-none flex-col items-end gap-2 sm:flex-row sm:items-center sm:gap-3">
-        <span className={`text-[0.95rem] font-bold ${course.is_free ? "text-accent" : "text-ink"}`}>{formatPrice(course)}</span>
+        {comingSoon ? (
+          <span className="text-[0.85rem] font-semibold text-ink-2">Coming Soon</span>
+        ) : (
+          <span className={`text-[0.95rem] font-bold ${course.is_free ? "text-accent" : "text-ink"}`}>{formatPrice(course)}</span>
+        )}
         <span className={`lms-row-action ${owned ? "lms-row-action--primary" : ""} hidden sm:inline-flex`} aria-hidden="true">
           {owned ? "Open" : "View"}
         </span>
