@@ -471,8 +471,8 @@ function MobileMenu({
             style={stagger(NAV_ITEMS.length + 2)}
           >
             <div className="min-w-0 text-[13px] leading-relaxed text-white/55">
-              <a href="mailto:support@socialworknigeria.org" className="block truncate text-white/80 no-underline hover:text-white">
-                support@socialworknigeria.org
+              <a href="mailto:info@socialworknigeria.org" className="block truncate text-white/80 no-underline hover:text-white">
+                info@socialworknigeria.org
               </a>
               <a href="tel:+2348034471063" className="block text-white/55 no-underline hover:text-white">
                 +234 803 447 1063

@@ -35,11 +35,11 @@ export default function Contact({ initialTopic }: { initialTopic?: string }) {
             <h2 id="details-heading" className={s.cardTitle}>Contact SWCL</h2>
             <ul className={s.details}>
               <li>
-                <a className={s.detail} href="mailto:support@socialworknigeria.org">
+                <a className={s.detail} href="mailto:info@socialworknigeria.org">
                   <span className={s.icon}><Mail size={20} aria-hidden="true" /></span>
                   <span>
                     <span className={s.detailLabel}>Email</span>
-                    <span className={s.detailValue}>support@socialworknigeria.org</span>
+                    <span className={s.detailValue}>info@socialworknigeria.org</span>
                   </span>
                 </a>
               </li>

@@ -13,7 +13,7 @@ export const site = {
   url: (process.env.NEXT_PUBLIC_BASE_URL || "https://socialworknigeria.org").replace(/\/+$/, ""),
   description:
     "Practical learning for social work in Nigeria and beyond: courses, mentorship and practice resources from Social Work Consultancy Ltd.",
-  email: "support@socialworknigeria.org",
+  email: "info@socialworknigeria.org",
   phone: "+2348034471063",
   locale: "en_NG",
   address: {

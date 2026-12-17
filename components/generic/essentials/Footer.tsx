@@ -81,8 +81,8 @@ const contactItems = [
   {
     icon: <Mail className="w-4 h-4" />,
     label: "Email",
-    value: "support@socialworknigeria.org",
-    href: "mailto:support@socialworknigeria.org",
+    value: "info@socialworknigeria.org",
+    href: "mailto:info@socialworknigeria.org",
   },
 ];
 
